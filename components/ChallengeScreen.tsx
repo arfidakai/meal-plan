@@ -2,8 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { Challenge } from "@/lib/types";
+import { useLang } from "@/lib/i18n/LanguageContext";
 
 export function ChallengeScreen({ sessionId }: { sessionId: string }) {
+  const { t } = useLang();
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ title: "", type: "avoid" as "avoid" | "streak", target: "", duration: "7" });
@@ -101,15 +103,15 @@ export function ChallengeScreen({ sessionId }: { sessionId: string }) {
   return (
     <div className="screen">
       <div className="screen-header">
-        <h1>Challenge</h1>
-        <p>Buktiin konsistensi kamu!</p>
+        <h1>{t.challenge.title}</h1>
+        <p>{t.challenge.subtitle}</p>
       </div>
 
       {challenges.length === 0 && !showForm && (
         <div className="empty-challenge">
           <div style={{ fontSize: 40 }}>🎯</div>
-          <p>Belum ada challenge nih.</p>
-          <p style={{ fontSize: 12, marginTop: 4 }}>Tambahin yang pertama yuk!</p>
+          <p>{t.challenge.emptyTitle}</p>
+          <p style={{ fontSize: 12, marginTop: 4 }}>{t.challenge.emptySubtitle}</p>
         </div>
       )}
 
@@ -127,7 +129,7 @@ export function ChallengeScreen({ sessionId }: { sessionId: string }) {
                 <div>
                   <div className="challenge-title">{c.title}</div>
                   {c.target && (
-                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>Hindari: {c.target}</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{t.challenge.avoidTarget} {c.target}</div>
                   )}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
@@ -137,15 +139,15 @@ export function ChallengeScreen({ sessionId }: { sessionId: string }) {
                       (completed ? "badge-done" : c.type === "avoid" ? "badge-avoid" : "badge-streak")
                     }
                   >
-                    {completed ? "Selesai!" : c.type === "avoid" ? "Hindari" : "Streak"}
+                    {completed ? t.challenge.completedBadge : c.type === "avoid" ? t.challenge.avoidBadge : t.challenge.streakBadge}
                   </span>
-                  <button className="btn-danger" onClick={() => deleteChallenge(c.id)}>Hapus</button>
+                  <button className="btn-danger" onClick={() => deleteChallenge(c.id)}>{t.challenge.deleteBtn}</button>
                 </div>
               </div>
 
               {streak > 1 && (
                 <div className="streak-badge">
-                  <span>🔥 {streak} hari streak!</span>
+                  <span>🔥 {streak} {t.challenge.streakCountSuffix}</span>
                 </div>
               )}
 
@@ -156,13 +158,13 @@ export function ChallengeScreen({ sessionId }: { sessionId: string }) {
                 />
               </div>
               <div className="challenge-meta">
-                <span>{done} / {c.duration} hari</span>
-                <span>{pct}% selesai</span>
+                <span>{done} / {c.duration} {t.challenge.daysSuffix}</span>
+                <span>{pct}% {t.challenge.percentDoneSuffix}</span>
               </div>
             </div>
 
             {completed ? (
-              <div className="completed-banner">Selamat, lo berhasil! Keep it up!</div>
+              <div className="completed-banner">{t.challenge.completedBanner}</div>
             ) : (
               <div className="checkin-row">
                 {Array.from({ length: c.duration }, (_, i) => {
@@ -181,7 +183,7 @@ export function ChallengeScreen({ sessionId }: { sessionId: string }) {
                         {checked ? "✓" : i + 1}
                       </div>
                       <div className="day-dot-label">
-                        {isToday ? "Hari ini" : isPast ? "H" + (i + 1) : "H" + (i + 1)}
+                        {isToday ? t.challenge.todayLabel : t.challenge.dayLabelPrefix + (i + 1)}
                       </div>
                     </div>
                   );
@@ -194,41 +196,41 @@ export function ChallengeScreen({ sessionId }: { sessionId: string }) {
 
       {showForm ? (
         <div className="add-challenge-form">
-          <div className="form-title">Challenge Baru</div>
+          <div className="form-title">{t.challenge.newChallengeTitle}</div>
           <div className="type-selector">
             <button
               className={"type-btn" + (form.type === "avoid" ? " type-btn-active-avoid" : "")}
               onClick={() => setForm((f) => ({ ...f, type: "avoid" }))}
             >
-              Hindari Makanan
+              {t.challenge.avoidTypeBtn}
             </button>
             <button
               className={"type-btn" + (form.type === "streak" ? " type-btn-active-streak" : "")}
               onClick={() => setForm((f) => ({ ...f, type: "streak" }))}
             >
-              Makan Sehat Rutin
+              {t.challenge.streakTypeBtn}
             </button>
           </div>
           <div className="input-group" style={{ marginBottom: 10 }}>
-            <label>Nama Challenge</label>
+            <label>{t.challenge.nameLabel}</label>
             <input
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              placeholder={form.type === "avoid" ? "Contoh: No Gorengan" : "Contoh: Makan Sehat 7 Hari"}
+              placeholder={form.type === "avoid" ? t.challenge.namePlaceholderAvoid : t.challenge.namePlaceholderStreak}
             />
           </div>
           {form.type === "avoid" && (
             <div className="input-group" style={{ marginBottom: 10 }}>
-              <label>Makanan yang dihindari</label>
+              <label>{t.challenge.targetLabel}</label>
               <input
                 value={form.target}
                 onChange={(e) => setForm((f) => ({ ...f, target: e.target.value }))}
-                placeholder="Contoh: Gorengan, Nasi putih, Sugar..."
+                placeholder={t.challenge.targetPlaceholder}
               />
             </div>
           )}
           <div className="input-group" style={{ marginBottom: 14 }}>
-            <label>Durasi (hari)</label>
+            <label>{t.challenge.durationLabel}</label>
             <input
               type="number"
               value={form.duration}
@@ -240,7 +242,7 @@ export function ChallengeScreen({ sessionId }: { sessionId: string }) {
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button className="btn-primary" style={{ flex: 2 }} onClick={addChallenge}>
-              Mulai Challenge!
+              {t.challenge.startBtn}
             </button>
             <button
               onClick={() => setShowForm(false)}
@@ -256,13 +258,13 @@ export function ChallengeScreen({ sessionId }: { sessionId: string }) {
                 color: "var(--muted)",
               }}
             >
-              Batal
+              {t.challenge.cancelBtn}
             </button>
           </div>
         </div>
       ) : (
         <button className="btn-primary" onClick={() => setShowForm(true)}>
-          + Tambah Challenge
+          {t.challenge.addBtn}
         </button>
       )}
     </div>
