@@ -16,11 +16,11 @@ export const FOOD_OPTIONS: Record<string, FoodCategoryValue> = {
   fruits: ["Pisang", "Pepaya", "Apel", "Jeruk", "Semangka", "Melon", "Mangga", "Alpukat"],
 };
 
-export const CAT_TABS = [
-  { key: "protein", label: "Protein", emoji: "🥩" },
-  { key: "carbs", label: "Karbo", emoji: "🌾" },
-  { key: "veggies", label: "Sayur", emoji: "🥦" },
-  { key: "fruits", label: "Buah", emoji: "🍎" },
+export const CAT_TABS: { key: string; emoji: string }[] = [
+  { key: "protein", emoji: "🥩" },
+  { key: "carbs", emoji: "🌾" },
+  { key: "veggies", emoji: "🥦" },
+  { key: "fruits", emoji: "🍎" },
 ];
 
 export const CAT_LABELS: Record<string, string> = {
