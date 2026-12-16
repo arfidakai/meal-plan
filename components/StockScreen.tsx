@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { FoodStock } from "@/lib/types";
+import { useLang } from "@/lib/i18n/LanguageContext";
 
 interface StockScreenProps {
   sessionId: string;
@@ -12,6 +13,7 @@ const CATEGORIES = ["protein", "sayur", "karbo", "buah", "snack", "minuman", "la
 const UNITS = ["pcs", "kg", "gram", "liter", "ml", "bungkus", "kaleng", "botol"];
 
 export function StockScreen({ sessionId, onBack }: StockScreenProps) {
+  const { t } = useLang();
   const [stocks, setStocks] = useState<FoodStock[]>([]);
   const [loading, setLoading] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -43,7 +45,7 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
       setStocks(data);
     } catch (err) {
       console.error(err);
-      setError("Gagal memuat stock makanan");
+      setError(t.stock.errorLoad);
     } finally {
       setLoading(false);
     }
@@ -54,7 +56,7 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
     setError("");
 
     if (!nama.trim() || !jumlah.trim()) {
-      setError("Nama dan jumlah wajib diisi!");
+      setError(t.stock.errorNameQty);
       return;
     }
 
@@ -82,12 +84,12 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
       setShowAddModal(false);
     } catch (err) {
       console.error(err);
-      setError("Gagal menambahkan stock");
+      setError(t.stock.errorAdd);
     }
   };
 
   const handleDeleteStock = async (id: string | undefined) => {
-    if (!id || !confirm("Yakin ingin menghapus item ini?")) return;
+    if (!id || !confirm(t.stock.deleteConfirm)) return;
 
     try {
       const res = await fetch("/api/stock", {
@@ -100,7 +102,7 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
       setStocks(stocks.filter((s) => s.id !== id));
     } catch (err) {
       console.error(err);
-      setError("Gagal menghapus stock");
+      setError(t.stock.errorDelete);
     }
   };
 
@@ -124,7 +126,7 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
       setEditJumlah("");
     } catch (err) {
       console.error(err);
-      setError("Gagal memperbarui stock");
+      setError(t.stock.errorUpdate);
     }
   };
 
@@ -138,10 +140,10 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
       {/* Header tanpa tombol close */}
       <div style={{ marginBottom: "24px" }}>
         <h1 style={{ fontSize: "24px", fontWeight: "700", margin: "0 0 4px 0", color: "#1f2937" }}>
-          Stock Makanan
+          {t.stock.title}
         </h1>
         <p style={{ margin: 0, fontSize: "14px", color: "#6b7280" }}>
-          Kelola persediaan bahan makananmu
+          {t.stock.subtitle}
         </p>
       </div>
 
@@ -154,7 +156,7 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
           alignItems: "center", gap: "8px", boxShadow: "0 4px 6px -1px rgba(16, 185, 129, 0.2)"
         }}
       >
-        <span>+</span> Tambah Stock Baru
+        <span>+</span> {t.stock.addBtn}
       </button>
 
       {/* Modal Add Stock tetap ada untuk navigasi tambah */}
@@ -174,7 +176,7 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-              <h2 style={{ margin: 0, fontSize: "18px", fontWeight: "600", color: "#111827" }}>Tambah Item</h2>
+              <h2 style={{ margin: 0, fontSize: "18px", fontWeight: "600", color: "#111827" }}>{t.stock.modalTitle}</h2>
               <button
                 onClick={() => setShowAddModal(false)}
                 style={{ background: "none", border: "none", fontSize: "20px", color: "#9ca3af", cursor: "pointer" }}
@@ -185,28 +187,28 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
             {/* Form content sama seperti sebelumnya */}
             <form onSubmit={handleAddStock} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div>
-                <label style={{ display: "block", fontSize: "13px", fontWeight: "500", color: "#374151", marginBottom: "6px" }}>Nama Makanan *</label>
-                <input type="text" value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Misal: Telur Ayam" style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", boxSizing: "border-box" }} />
+                <label style={{ display: "block", fontSize: "13px", fontWeight: "500", color: "#374151", marginBottom: "6px" }}>{t.stock.nameLabel}</label>
+                <input type="text" value={nama} onChange={(e) => setNama(e.target.value)} placeholder={t.stock.namePlaceholder} style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", boxSizing: "border-box" }} />
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                 <div>
-                  <label style={{ display: "block", fontSize: "13px", fontWeight: "500", color: "#374151", marginBottom: "6px" }}>Kategori</label>
+                  <label style={{ display: "block", fontSize: "13px", fontWeight: "500", color: "#374151", marginBottom: "6px" }}>{t.stock.categoryLabel}</label>
                   <select value={kategori} onChange={(e) => setKategori(e.target.value)} style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", background: "white" }}>
-                    {CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</option>)}
+                    {CATEGORIES.map((cat) => <option key={cat} value={cat}>{t.foodCategories[cat as keyof typeof t.foodCategories]}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "13px", fontWeight: "500", color: "#374151", marginBottom: "6px" }}>Jumlah *</label>
+                  <label style={{ display: "block", fontSize: "13px", fontWeight: "500", color: "#374151", marginBottom: "6px" }}>{t.stock.quantityLabel}</label>
                   <div style={{ display: "flex", gap: "8px" }}>
                     <input type="number" step="0.1" value={jumlah} onChange={(e) => setJumlah(e.target.value)} placeholder="0" style={{ width: "60%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px" }} />
                     <select value={satuan} onChange={(e) => setSatuan(e.target.value)} style={{ width: "40%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", background: "#f9fafb" }}>
-                      {UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
+                      {UNITS.map((unit) => <option key={unit} value={unit}>{t.units[unit as keyof typeof t.units]}</option>)}
                     </select>
                   </div>
                 </div>
               </div>
               {/* ... (bagian form sisanya tetap sama) */}
-              <button type="submit" style={{ width: "100%", background: "#111827", color: "white", padding: "14px", borderRadius: "8px", border: "none", fontSize: "15px", fontWeight: "600", cursor: "pointer", marginTop: "8px" }}>Simpan Item</button>
+              <button type="submit" style={{ width: "100%", background: "#111827", color: "white", padding: "14px", borderRadius: "8px", border: "none", fontSize: "15px", fontWeight: "600", cursor: "pointer", marginTop: "8px" }}>{t.stock.saveBtn}</button>
             </form>
           </div>
         </div>
