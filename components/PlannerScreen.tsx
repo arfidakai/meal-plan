@@ -14,7 +14,7 @@ export function PlannerScreen({ profile }: { profile: Profile }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedMeal, setSelectedMeal] = useState<any | null>(null);
-  const dailyTip = useMemo(() => getRandomPersonalTip(profile), [profile]);
+  const dailyTip = useMemo(() => getRandomPersonalTip(profile, lang), [profile, lang]);
   
 
   function loadDay(day: number) {
