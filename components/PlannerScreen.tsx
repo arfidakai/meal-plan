@@ -8,7 +8,7 @@ import { getRandomPersonalTip } from "@/lib/tipsEngine";
 import { useLang } from "@/lib/i18n/LanguageContext";
 
 export function PlannerScreen({ profile }: { profile: Profile }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [activeDay, setActiveDay] = useState(0);
   const [plans, setPlans] = useState<Record<number, DayPlan>>({});
   const [loading, setLoading] = useState(false);
@@ -20,7 +20,7 @@ export function PlannerScreen({ profile }: { profile: Profile }) {
   function loadDay(day: number) {
     setLoading(true);
     setError("");
-    generateMealPlan(profile, day)
+    generateMealPlan(profile, day, lang)
       .then((result) => {
         setPlans((p) => ({ ...p, [day]: result }));
         setLoading(false);
