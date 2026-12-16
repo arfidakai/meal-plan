@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function calcBMI(bb: string, tb: string) {
   if (!bb || !tb) return null;
@@ -32,7 +33,8 @@ Buah: pisang Rp2.000/buah, pepaya Rp4.000/potong, apel Rp5.000/buah, jeruk Rp4.0
 Lain-lain: susu UHT Rp5.000/200ml, yogurt plain Rp8.000/cup, minyak goreng Rp1.000/sdm, bumbu dapur Rp1.000-2.000/masak`;
 
 export async function POST(req: NextRequest) {
-  const { profile, day } = await req.json();
+  const { profile, day, lang } = await req.json();
+  const isEnglish = lang === "en";
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
   const prompt =
 "\n- Catatan: Pada field 'nama_en', tuliskan terjemahan nama menu tersebut dalam bahasa Inggris yang sederhana dan umum agar mudah dicari di API internasional (contoh: 'Oatmeal with fruits', 'Grilled catfish', 'Chicken broccoli')." +
     "Kamu adalah ahli gizi. Buat meal plan SEHAT dan CLEAN EATING untuk hari " +
-    DAYS[day] +
+    (isEnglish ? DAYS_EN : DAYS)[day] +
     ".\n\nData pengguna:\n- Nama: " + profile.nama +
     "\n- Usia: " + profile.usia + " tahun, Jenis kelamin: " + profile.gender +
     "\n- BB: " + profile.bb + " kg, TB: " + profile.tb + " cm, BMI: " + bmiText +
@@ -78,7 +80,8 @@ export async function POST(req: NextRequest) {
     "\n- Tidak suka: " + dislikes +
     "\n\n" + FOOD_PRICE_REF +
     "\n\nSesuaikan porsi dan jenis makanan dengan tujuan dan kebutuhan kalori. Pastikan total estimasi harga tidak melebihi budget harian." +
-    "\n\nBuat meal plan " + keys.length + " waktu makan (" + mealListText + "). Balas HANYA JSON ini tanpa markdown:\n{" + mealTemplate + "}";
+    "\n\nBuat meal plan " + keys.length + " waktu makan (" + mealListText + "). Balas HANYA JSON ini tanpa markdown:\n{" + mealTemplate + "}" +
+    (isEnglish ? "\n\n- PENTING: Tulis field 'nama' dan 'deskripsi' sepenuhnya dalam bahasa Inggris yang natural. Field 'estimasi_harga' tetap pakai format \"Rp X.000\" seperti contoh." : "");
 
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
@@ -87,7 +90,7 @@ export async function POST(req: NextRequest) {
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: "llama-3.3-70b-versatile",
+      model: "qwen/qwen3.8-27b",
       messages: [{ role: "user", content: prompt }],
       max_tokens: 1000,
       temperature: 0.7,

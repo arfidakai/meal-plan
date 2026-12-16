@@ -2,15 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { FoodPreference } from "@/lib/types";
+import { useLang } from "@/lib/i18n/LanguageContext";
+import { Dict } from "@/lib/i18n/dict";
 
 interface PreferencesScreenProps {
   sessionId: string;
   onBack: () => void;
 }
 
-const CATEGORIES = ["protein", "sayur", "karbo", "buah", "snack", "minuman", "lainnya"];
+const CATEGORIES: (keyof Dict["foodCategories"])[] = ["protein", "sayur", "karbo", "buah", "snack", "minuman", "lainnya"];
 
 export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps) {
+  const { t } = useLang();
   const [preferences, setPreferences] = useState<FoodPreference[]>([]);
   const [loading, setLoading] = useState(false);
   const [nama, setNama] = useState("");
@@ -35,7 +38,7 @@ export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps)
       setPreferences(data);
     } catch (err) {
       console.error(err);
-      setError("Gagal memuat preferensi makanan");
+      setError(t.preferences.errorLoad);
     } finally {
       setLoading(false);
     }
@@ -47,7 +50,7 @@ export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps)
     setSuccess("");
 
     if (!nama.trim()) {
-      setError("Nama makanan tidak boleh kosong");
+      setError(t.preferences.errorEmptyName);
       return;
     }
 
@@ -70,10 +73,10 @@ export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps)
       setKategori("protein");
       setKalori("");
       setHarga("");
-      setSuccess("Preferensi ditambahkan!");
+      setSuccess(t.preferences.successAdd);
     } catch (err) {
       console.error(err);
-      setError("Gagal menambahkan preferensi");
+      setError(t.preferences.errorAdd);
     }
   };
 
@@ -89,17 +92,17 @@ export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps)
 
       if (!res.ok) throw new Error("Failed to delete preference");
       setPreferences(preferences.filter((p) => p.id !== id));
-      setSuccess("Preferensi dihapus!");
+      setSuccess(t.preferences.successDelete);
     } catch (err) {
       console.error(err);
-      setError("Gagal menghapus preferensi");
+      setError(t.preferences.errorDelete);
     }
   };
 
   return (
     <div className="screen" style={{ paddingTop: "20px" }}>
       <div className="screen-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: "16px" }}>
-        <h1 style={{ fontSize: "24px", margin: 0 }}>Preferensi Makanan</h1>
+        <h1 style={{ fontSize: "24px", margin: 0 }}>{t.preferences.title}</h1>
         <button
           onClick={onBack}
           style={{
@@ -116,24 +119,24 @@ export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps)
 
       {/* Add preference form */}
       <div className="card" style={{ marginBottom: "24px" }}>
-        <div className="card-label">Tambah Preferensi</div>
+        <div className="card-label">{t.preferences.addSectionLabel}</div>
         <form onSubmit={handleAddPreference}>
           <div className="input-group" style={{ marginBottom: "12px" }}>
-            <label>Nama Makanan*</label>
+            <label>{t.preferences.nameLabel}</label>
             <input
               type="text"
               value={nama}
               onChange={(e) => setNama(e.target.value)}
-              placeholder="e.g., Ayam Goreng"
+              placeholder={t.preferences.namePlaceholder}
             />
           </div>
 
           <div className="input-group" style={{ marginBottom: "12px" }}>
-            <label>Kategori*</label>
+            <label>{t.preferences.categoryLabel}</label>
             <select value={kategori} onChange={(e) => setKategori(e.target.value)}>
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                  {t.foodCategories[cat]}
                 </option>
               ))}
             </select>
@@ -141,21 +144,21 @@ export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps)
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "12px" }}>
             <div className="input-group">
-              <label>Kalori (kcal)</label>
+              <label>{t.preferences.calorieLabel}</label>
               <input
                 type="number"
                 value={kalori}
                 onChange={(e) => setKalori(e.target.value)}
-                placeholder="e.g., 200"
+                placeholder={t.preferences.calorieNamePlaceholder}
               />
             </div>
             <div className="input-group">
-              <label>Harga (Rp)</label>
+              <label>{t.preferences.priceLabel}</label>
               <input
                 type="text"
                 value={harga}
                 onChange={(e) => setHarga(e.target.value)}
-                placeholder="e.g., 20000"
+                placeholder={t.preferences.pricePlaceholder}
               />
             </div>
           </div>
@@ -164,25 +167,25 @@ export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps)
           {success && <div style={{ background: "#E8F5E9", border: "1px solid #C8E6C9", borderRadius: "12px", padding: "12px 14px", fontSize: "12px", color: "#2E7D32", marginBottom: "12px" }}>{success}</div>}
 
           <button type="submit" className="btn-primary">
-            Tambah Preferensi
+            {t.preferences.addBtn}
           </button>
         </form>
       </div>
 
       {/* Preferences list */}
       <div style={{ marginBottom: "24px" }}>
-        <h2 className="screen-header" style={{ paddingTop: 0, paddingBottom: "12px", margin: 0 }}>Daftar Preferensi ({preferences.length})</h2>
+        <h2 className="screen-header" style={{ paddingTop: 0, paddingBottom: "12px", margin: 0 }}>{t.preferences.listTitle} ({preferences.length})</h2>
         {loading ? (
-          <div style={{ textAlign: "center", padding: "20px", color: "var(--muted)" }}>Memuat...</div>
+          <div style={{ textAlign: "center", padding: "20px", color: "var(--muted)" }}>{t.preferences.loadingText}</div>
         ) : preferences.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "20px", color: "var(--muted)" }}>Belum ada preferensi</div>
+          <div style={{ textAlign: "center", padding: "20px", color: "var(--muted)" }}>{t.preferences.emptyText}</div>
         ) : (
           preferences.map((pref) => (
             <div key={pref.id} className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 16px" }}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: "14px", marginBottom: "4px" }}>{pref.nama}</div>
                 <div style={{ fontSize: "12px", color: "var(--muted)" }}>
-                  {pref.kategori}
+                  {t.foodCategories[pref.kategori as keyof typeof t.foodCategories] ?? pref.kategori}
                   {pref.kalori ? ` • ${pref.kalori} kcal` : ""}
                   {pref.estimasi_harga ? ` • Rp${pref.estimasi_harga}` : ""}
                 </div>
@@ -192,7 +195,7 @@ export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps)
                 className="btn-danger"
                 style={{ marginLeft: "12px" }}
               >
-                Hapus
+                {t.preferences.deleteBtn}
               </button>
             </div>
           ))

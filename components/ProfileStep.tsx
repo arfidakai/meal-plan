@@ -3,6 +3,8 @@
 import { Profile } from "@/lib/types";
 import { calcBMI } from "@/lib/utils";
 import { FOOD_OPTIONS, CAT_TABS, FoodCategoryValue } from "@/lib/constants";
+import { useLang } from "@/lib/i18n/LanguageContext";
+import { bmiCatLabel } from "@/lib/i18n/dict";
 
 // Sub-komponen pendukung chips makanan
 export function FoodCategoryChips({
@@ -20,18 +22,19 @@ export function FoodCategoryChips({
   onAddCustom: () => void;
   customItems?: any[];
 }) {
+  const { t } = useLang();
   const currentCustoms = customItems.filter(item => item.kategori === catKey).map(item => item.nama);
-  
+
   const renderChips = (foods: string[]) => (
     <div className="tag-wrap" style={{ marginTop: 0 }}>
       {foods.map((f) => (
-        <span key={f} className={getTagClass(f)} onClick={() => toggleFood(f)}>{f}</span>
+        <span key={f} className={getTagClass(f)} onClick={() => toggleFood(f)}>{t.foodLabels[f] ?? f}</span>
       ))}
       {currentCustoms.map((f) => (
-        <span key={f} className={getTagClass(f)} onClick={() => toggleFood(f)}>{f} ✨</span>
+        <span key={f} className={getTagClass(f)} onClick={() => toggleFood(f)}>{t.foodLabels[f] ?? f} ✨</span>
       ))}
       <span className="tag" onClick={onAddCustom} style={{ borderStyle: "dashed", borderColor: "var(--sage)" }}>
-        + Lainnya
+        {t.profileStep.addOther}
       </span>
     </div>
   );
@@ -43,7 +46,7 @@ export function FoodCategoryChips({
       {Object.entries(data as Record<string, string[]>).map(([subcat, foods]) => (
         <div key={subcat} style={{ marginBottom: 14 }}>
           <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", marginBottom: 8, textTransform: "uppercase" }}>
-            {subcat}
+            {t.foodSubcatLabels[subcat as keyof typeof t.foodSubcatLabels] ?? subcat}
           </div>
           {renderChips(foods)}
         </div>
@@ -54,38 +57,39 @@ export function FoodCategoryChips({
 
 // === STEP 1: DATA DIRI ===
 export function StepDataDiri({ profile, setProfile, bmi }: { profile: Profile; setProfile: any; bmi: any }) {
+  const { t } = useLang();
   return (
     <div className="card">
       <div className="input-group" style={{ marginBottom: 10 }}>
-        <label>Nama</label>
+        <label>{t.profileStep.namaLabel}</label>
         <input
           value={profile.nama}
           onChange={(e) => setProfile((p: any) => ({ ...p, nama: e.target.value }))}
-          placeholder="Nama kamu"
+          placeholder={t.profileStep.namaPlaceholder}
         />
       </div>
       <div className="profile-grid">
-        <div className="input-group"><label>Berat Badan (kg)</label>
+        <div className="input-group"><label>{t.profileStep.bbLabel}</label>
           <input type="number" value={profile.bb} onChange={(e) => setProfile((p: any) => ({ ...p, bb: e.target.value }))} placeholder="55" />
         </div>
-        <div className="input-group"><label>Tinggi Badan (cm)</label>
+        <div className="input-group"><label>{t.profileStep.tbLabel}</label>
           <input type="number" value={profile.tb} onChange={(e) => setProfile((p: any) => ({ ...p, tb: e.target.value }))} placeholder="160" />
         </div>
-        <div className="input-group"><label>Usia (tahun)</label>
+        <div className="input-group"><label>{t.profileStep.usiaLabel}</label>
           <input type="number" value={profile.usia} onChange={(e) => setProfile((p: any) => ({ ...p, usia: e.target.value }))} placeholder="25" />
         </div>
-        <div className="input-group"><label>Jenis Kelamin</label>
+        <div className="input-group"><label>{t.profileStep.genderLabel}</label>
           <select value={profile.gender} onChange={(e) => setProfile((p: any) => ({ ...p, gender: e.target.value }))}>
-            <option value="">Pilih...</option>
-            <option value="laki-laki">Laki-laki</option>
-            <option value="perempuan">Perempuan</option>
+            <option value="">{t.profileStep.genderPlaceholder}</option>
+            <option value="laki-laki">{t.enumLabels.gender["laki-laki"]}</option>
+            <option value="perempuan">{t.enumLabels.gender.perempuan}</option>
           </select>
         </div>
       </div>
       {bmi && (
         <div className="bmi-row">
-          <span style={{ fontSize: 12, color: "var(--muted)" }}>BMI kamu:</span>
-          <div className="bmi-badge"><span className="bmi-val">{bmi.val}</span>{bmi.cat}</div>
+          <span style={{ fontSize: 12, color: "var(--muted)" }}>{t.profileStep.bmiLabel}</span>
+          <div className="bmi-badge"><span className="bmi-val">{bmi.val}</span>{bmiCatLabel(bmi.cat, t)}</div>
         </div>
       )}
     </div>
@@ -94,40 +98,31 @@ export function StepDataDiri({ profile, setProfile, bmi }: { profile: Profile; s
 
 // === STEP 2: GAYA HIDUP ===
 export function StepGayaHidup({ profile, setProfile }: { profile: Profile; setProfile: any }) {
+  const { t } = useLang();
   return (
     <>
       <div className="card">
-        <div className="card-label">Level Aktivitas</div>
+        <div className="card-label">{t.profileStep.activityCardLabel}</div>
         <div className="tag-wrap">
-          {[
-            { val: "sedentary", label: "Jarang gerak", desc: "Kerja duduk, olahraga jarang" },
-            { val: "ringan", label: "Ringan", desc: "Olahraga 1-2x/minggu" },
-            { val: "sedang", label: "Sedang", desc: "Olahraga 3-5x/minggu" },
-            { val: "berat", label: "Aktif", desc: "Olahraga tiap hari / kerja fisik" },
-          ].map((opt) => (
-            <span key={opt.val} className={"tag" + (profile.aktivitas === opt.val ? " tag-like" : "")} onClick={() => setProfile((p: any) => ({ ...p, aktivitas: opt.val }))} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "8px 14px" }}>
-              <span style={{ fontWeight: 600 }}>{opt.label}</span>
-              <span style={{ fontSize: 10, opacity: 0.75 }}>{opt.desc}</span>
+          {(["sedentary", "ringan", "sedang", "berat"] as const).map((val) => (
+            <span key={val} className={"tag" + (profile.aktivitas === val ? " tag-like" : "")} onClick={() => setProfile((p: any) => ({ ...p, aktivitas: val }))} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "8px 14px" }}>
+              <span style={{ fontWeight: 600 }}>{t.enumLabels.aktivitas[val].label}</span>
+              <span style={{ fontSize: 10, opacity: 0.75 }}>{t.enumLabels.aktivitas[val].desc}</span>
             </span>
           ))}
         </div>
-        <div className="card-label" style={{ marginTop: 16 }}>Tujuan Utama</div>
+        <div className="card-label" style={{ marginTop: 16 }}>{t.profileStep.goalCardLabel}</div>
         <div className="tag-wrap">
-          {[
-            { val: "turun", label: "Turun BB", emoji: "📉" },
-            { val: "naik", label: "Naik BB / Otot", emoji: "📈" },
-            { val: "maintain", label: "Maintain", emoji: "⚖️" },
-            { val: "sehat", label: "Hidup Sehat", emoji: "🌿" },
-          ].map((opt) => (
-            <span key={opt.val} className={"tag" + (profile.tujuan === opt.val ? " tag-like" : "")} onClick={() => setProfile((p: any) => ({ ...p, tujuan: opt.val }))}>
-              {opt.emoji} {opt.label}
+          {(["turun", "naik", "maintain", "sehat"] as const).map((val) => (
+            <span key={val} className={"tag" + (profile.tujuan === val ? " tag-like" : "")} onClick={() => setProfile((p: any) => ({ ...p, tujuan: val }))}>
+              {t.enumLabels.tujuan[val].emoji} {t.enumLabels.tujuan[val].label}
             </span>
           ))}
         </div>
       </div>
 
       <div className="card">
-        <div className="card-label">Budget Makan Per Hari</div>
+        <div className="card-label">{t.profileStep.budgetCardLabel}</div>
         <div className="tag-wrap" style={{ marginBottom: 12 }}>
           {["15000", "25000", "35000", "50000"].map((b) => (
             <span key={b} className={"tag" + (profile.budget === b ? " tag-like" : "")} onClick={() => setProfile((p: any) => ({ ...p, budget: b }))}>
@@ -136,21 +131,18 @@ export function StepGayaHidup({ profile, setProfile }: { profile: Profile; setPr
           ))}
         </div>
         <div className="input-group">
-          <label>Atau ketik sendiri (Rp)</label>
-          <input type="number" value={profile.budget} min="5000" onChange={(e) => setProfile((p: any) => ({ ...p, budget: e.target.value }))} placeholder="30000" />
+          <label>{t.profileStep.budgetCustomLabel}</label>
+          <input type="number" value={profile.budget} min="5000" onChange={(e) => setProfile((p: any) => ({ ...p, budget: e.target.value }))} placeholder={t.profileStep.budgetCustomPlaceholder} />
         </div>
       </div>
 
       <div className="card">
-        <div className="card-label">Frekuensi Makan Per Hari</div>
+        <div className="card-label">{t.profileStep.frequencyCardLabel}</div>
         <div className="tag-wrap">
-          {[
-            { val: "2", label: "2x", desc: "Sarapan + Malam" },
-            { val: "3", label: "3x", desc: "Sarapan + Siang + Malam" },
-          ].map((opt) => (
-            <span key={opt.val} className={"tag" + (profile.frekuensiMakan === opt.val ? " tag-like" : "")} onClick={() => setProfile((p: any) => ({ ...p, frekuensiMakan: opt.val }))} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "8px 14px" }}>
-              <span style={{ fontWeight: 700, fontSize: 14 }}>{opt.label}</span>
-              <span style={{ fontSize: 10, opacity: 0.75 }}>{opt.desc}</span>
+          {(["2", "3"] as const).map((val) => (
+            <span key={val} className={"tag" + (profile.frekuensiMakan === val ? " tag-like" : "")} onClick={() => setProfile((p: any) => ({ ...p, frekuensiMakan: val }))} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "8px 14px" }}>
+              <span style={{ fontWeight: 700, fontSize: 14 }}>{t.enumLabels.frekuensiMakan[val].label}</span>
+              <span style={{ fontSize: 10, opacity: 0.75 }}>{t.enumLabels.frekuensiMakan[val].desc}</span>
             </span>
           ))}
         </div>

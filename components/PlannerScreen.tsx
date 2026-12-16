@@ -2,29 +2,31 @@
 
 import { useState, useEffect,useMemo } from "react";
 import { DayPlan, Profile } from "@/lib/types";
-import { DAYS, MEAL_CONFIGS } from "@/lib/constants";
+import { MEAL_CONFIGS } from "@/lib/constants";
 import { generateMealPlan } from "@/lib/utils";
 import { getRandomPersonalTip } from "@/lib/tipsEngine";
+import { useLang } from "@/lib/i18n/LanguageContext";
 
 export function PlannerScreen({ profile }: { profile: Profile }) {
+  const { t, lang } = useLang();
   const [activeDay, setActiveDay] = useState(0);
   const [plans, setPlans] = useState<Record<number, DayPlan>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedMeal, setSelectedMeal] = useState<any | null>(null);
-  const dailyTip = useMemo(() => getRandomPersonalTip(profile), [profile]);
+  const dailyTip = useMemo(() => getRandomPersonalTip(profile, lang), [profile, lang]);
   
 
   function loadDay(day: number) {
     setLoading(true);
     setError("");
-    generateMealPlan(profile, day)
+    generateMealPlan(profile, day, lang)
       .then((result) => {
         setPlans((p) => ({ ...p, [day]: result }));
         setLoading(false);
       })
       .catch(() => {
-        setError("Gagal generate. Coba lagi ya!");
+        setError(t.planner.errorGenerate);
         setLoading(false);
       });
   }
@@ -38,11 +40,11 @@ export function PlannerScreen({ profile }: { profile: Profile }) {
   return (
     <div className="screen">
       <div className="screen-header">
-        <h1>Meal Plan</h1>
-        <p>Hi {profile.nama}! Ini jadwal makan sehatmu</p>
+        <h1>{t.planner.title}</h1>
+        <p>Hi {profile.nama}! {t.planner.greeting}</p>
       </div>
       <div className="day-tabs">
-        {DAYS.map((d, i) => (
+        {t.days.map((d, i) => (
           <button
             key={i}
             className={"day-tab" + (activeDay === i ? " day-tab-active" : "")}
@@ -75,8 +77,8 @@ export function PlannerScreen({ profile }: { profile: Profile }) {
         return (
           <div key={meal.key} className="meal-slot">
             <div className="meal-slot-header">
-              <span className="meal-slot-title">{meal.label}</span>
-              <span className="meal-time">{meal.time}</span>
+              <span className="meal-slot-title">{t.mealLabels[meal.key]}</span>
+              <span className="meal-time">{meal.time === "Bebas" ? t.mealLabels.flexibleTime : meal.time}</span>
             </div>
             <div className="meal-content">
               {loading ? (
@@ -116,14 +118,14 @@ export function PlannerScreen({ profile }: { profile: Profile }) {
                   <div className="meal-name">{mealData.nama}</div>
                   <div className="meal-desc">{mealData.deskripsi}</div>
                   <div className="meal-meta">
-                    <span className="meal-pill meal-pill-green">Clean</span>
+                    <span className="meal-pill meal-pill-green">{t.planner.cleanTag}</span>
                     <span className="meal-pill">{mealData.kalori}</span>
                     <span className="meal-pill">{mealData.estimasi_harga}</span>
                   </div>
                 </div>
               ) : (
                 <div style={{ padding: 20, textAlign: "center", color: "var(--muted)", fontSize: 13 }}>
-                  Loading...
+                  {t.planner.loadingText}
                 </div>
               )}
             </div>
@@ -132,7 +134,7 @@ export function PlannerScreen({ profile }: { profile: Profile }) {
       })}
       {!loading && (
         <button className="btn-regen" onClick={() => loadDay(activeDay)}>
-          Generate Ulang Hari Ini
+          {t.planner.regenerateBtn}
         </button>
       )}
       {selectedMeal && (
@@ -196,7 +198,7 @@ export function PlannerScreen({ profile }: { profile: Profile }) {
             </p>
 
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-              <span className="meal-pill meal-pill-green">Clean</span>
+              <span className="meal-pill meal-pill-green">{t.planner.modalCleanTag}</span>
               <span className="meal-pill">{selectedMeal.kalori}</span>
               <span className="meal-pill">{selectedMeal.estimasi_harga}</span>
             </div>

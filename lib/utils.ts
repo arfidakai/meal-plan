@@ -1,4 +1,5 @@
 import { DayPlan, Profile } from "./types";
+import { Lang } from "./i18n/dict";
 
 export function calcBMI(bb: string, tb: string) {
   if (!bb || !tb) return null;
@@ -14,11 +15,11 @@ export function calcBMI(bb: string, tb: string) {
   return { val: bmi.toFixed(1), cat };
 }
 
-export async function generateMealPlan(profile: Profile, day: number): Promise<DayPlan> {
+export async function generateMealPlan(profile: Profile, day: number, lang: Lang = "id"): Promise<DayPlan> {
   const res = await fetch("/api/generate-meal", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ profile, day }),
+    body: JSON.stringify({ profile, day, lang }),
   });
   if (!res.ok) throw new Error("API error");
   return res.json();
