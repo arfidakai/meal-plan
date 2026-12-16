@@ -3,14 +3,15 @@
 import { useState, useEffect } from "react";
 import { FoodStock } from "@/lib/types";
 import { useLang } from "@/lib/i18n/LanguageContext";
+import { Dict } from "@/lib/i18n/dict";
 
 interface StockScreenProps {
   sessionId: string;
   onBack: () => void;
 }
 
-const CATEGORIES = ["protein", "sayur", "karbo", "buah", "snack", "minuman", "lainnya"];
-const UNITS = ["pcs", "kg", "gram", "liter", "ml", "bungkus", "kaleng", "botol"];
+const CATEGORIES: (keyof Dict["foodCategories"])[] = ["protein", "sayur", "karbo", "buah", "snack", "minuman", "lainnya"];
+const UNITS: (keyof Dict["units"])[] = ["pcs", "kg", "gram", "liter", "ml", "bungkus", "kaleng", "botol"];
 
 export function StockScreen({ sessionId, onBack }: StockScreenProps) {
   const { t } = useLang();
@@ -194,7 +195,7 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
                 <div>
                   <label style={{ display: "block", fontSize: "13px", fontWeight: "500", color: "#374151", marginBottom: "6px" }}>{t.stock.categoryLabel}</label>
                   <select value={kategori} onChange={(e) => setKategori(e.target.value)} style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", background: "white" }}>
-                    {CATEGORIES.map((cat) => <option key={cat} value={cat}>{t.foodCategories[cat as keyof typeof t.foodCategories]}</option>)}
+                    {CATEGORIES.map((cat) => <option key={cat} value={cat}>{t.foodCategories[cat]}</option>)}
                   </select>
                 </div>
                 <div>
@@ -202,7 +203,7 @@ export function StockScreen({ sessionId, onBack }: StockScreenProps) {
                   <div style={{ display: "flex", gap: "8px" }}>
                     <input type="number" step="0.1" value={jumlah} onChange={(e) => setJumlah(e.target.value)} placeholder="0" style={{ width: "60%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px" }} />
                     <select value={satuan} onChange={(e) => setSatuan(e.target.value)} style={{ width: "40%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", background: "#f9fafb" }}>
-                      {UNITS.map((unit) => <option key={unit} value={unit}>{t.units[unit as keyof typeof t.units]}</option>)}
+                      {UNITS.map((unit) => <option key={unit} value={unit}>{t.units[unit]}</option>)}
                     </select>
                   </div>
                 </div>

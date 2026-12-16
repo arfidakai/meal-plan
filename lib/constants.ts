@@ -1,3 +1,5 @@
+import { Dict } from "@/lib/i18n/dict";
+
 export type FoodCategoryValue = string[] | Record<string, string[]>;
 
 export const FOOD_OPTIONS: Record<string, FoodCategoryValue> = {
@@ -16,7 +18,7 @@ export const FOOD_OPTIONS: Record<string, FoodCategoryValue> = {
   fruits: ["Pisang", "Pepaya", "Apel", "Jeruk", "Semangka", "Melon", "Mangga", "Alpukat"],
 };
 
-export const CAT_TABS: { key: string; emoji: string }[] = [
+export const CAT_TABS: { key: keyof Dict["catLabels"]; emoji: string }[] = [
   { key: "protein", emoji: "🥩" },
   { key: "carbs", emoji: "🌾" },
   { key: "veggies", emoji: "🥦" },
@@ -30,7 +32,7 @@ export const CAT_LABELS: Record<string, string> = {
   fruits: "Buah",
 };
 
-export const MEAL_CONFIGS: Record<string, { key: string; time: string }[]> = {
+export const MEAL_CONFIGS: Record<string, { key: Exclude<keyof Dict["mealLabels"], "flexibleTime">; time: string }[]> = {
   "2": [
     { key: "sarapan", time: "07.00 - 08.00" },
     { key: "malam", time: "18.00 - 19.30" },

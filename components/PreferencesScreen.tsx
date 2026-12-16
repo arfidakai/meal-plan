@@ -3,13 +3,14 @@
 import { useState, useEffect } from "react";
 import { FoodPreference } from "@/lib/types";
 import { useLang } from "@/lib/i18n/LanguageContext";
+import { Dict } from "@/lib/i18n/dict";
 
 interface PreferencesScreenProps {
   sessionId: string;
   onBack: () => void;
 }
 
-const CATEGORIES = ["protein", "sayur", "karbo", "buah", "snack", "minuman", "lainnya"];
+const CATEGORIES: (keyof Dict["foodCategories"])[] = ["protein", "sayur", "karbo", "buah", "snack", "minuman", "lainnya"];
 
 export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps) {
   const { t } = useLang();
@@ -135,7 +136,7 @@ export function PreferencesScreen({ sessionId, onBack }: PreferencesScreenProps)
             <select value={kategori} onChange={(e) => setKategori(e.target.value)}>
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {t.foodCategories[cat as keyof typeof t.foodCategories]}
+                  {t.foodCategories[cat]}
                 </option>
               ))}
             </select>

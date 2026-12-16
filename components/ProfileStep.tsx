@@ -4,6 +4,7 @@ import { Profile } from "@/lib/types";
 import { calcBMI } from "@/lib/utils";
 import { FOOD_OPTIONS, CAT_TABS, FoodCategoryValue } from "@/lib/constants";
 import { useLang } from "@/lib/i18n/LanguageContext";
+import { bmiCatLabel } from "@/lib/i18n/dict";
 
 // Sub-komponen pendukung chips makanan
 export function FoodCategoryChips({
@@ -88,7 +89,7 @@ export function StepDataDiri({ profile, setProfile, bmi }: { profile: Profile; s
       {bmi && (
         <div className="bmi-row">
           <span style={{ fontSize: 12, color: "var(--muted)" }}>{t.profileStep.bmiLabel}</span>
-          <div className="bmi-badge"><span className="bmi-val">{bmi.val}</span>{bmi.cat}</div>
+          <div className="bmi-badge"><span className="bmi-val">{bmi.val}</span>{bmiCatLabel(bmi.cat, t)}</div>
         </div>
       )}
     </div>

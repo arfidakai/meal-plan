@@ -6,6 +6,7 @@ const id = {
     cancel: "Batal",
     delete: "Hapus",
     close: "✕",
+    profileRequired: "Isi profil dulu ya!",
   },
   units: {
     pcs: "pcs",
@@ -265,6 +266,7 @@ const en = {
     cancel: "Cancel",
     delete: "Delete",
     close: "✕",
+    profileRequired: "Fill in your profile first!",
   },
   units: {
     pcs: "pcs",
@@ -517,3 +519,7 @@ const en = {
 };
 
 export const dict: Record<Lang, Dict> = { id, en };
+
+export function bmiCatLabel(cat: string, t: Dict): string {
+  return cat === "Obesitas" ? t.enumLabels.bmiObese : cat;
+}

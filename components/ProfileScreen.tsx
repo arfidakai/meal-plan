@@ -5,6 +5,7 @@ import { Profile } from "@/lib/types";
 import { calcBMI } from "@/lib/utils";
 import { FOOD_OPTIONS, CAT_TABS } from "@/lib/constants";
 import { useLang } from "@/lib/i18n/LanguageContext";
+import { bmiCatLabel } from "@/lib/i18n/dict";
 
 // Import komponen hasil pecahan
 import { StepDataDiri, StepGayaHidup, FoodCategoryChips } from "./ProfileStep";
@@ -140,7 +141,7 @@ export function ProfileScreen({
           <div style={{ display: "flex", gap: 8, marginBottom: 12, overflowX: "auto", scrollbarWidth: "none" }}>
             {CAT_TABS.map((tab) => (
               <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{ padding: "8px 16px", borderRadius: 50, border: "1.5px solid", background: activeTab === tab.key ? "var(--sage-dark)" : "var(--surface)", color: activeTab === tab.key ? "white" : "var(--muted)", cursor: "pointer" }}>
-                {tab.emoji} {t.catLabels[tab.key as keyof typeof t.catLabels]}
+                {tab.emoji} {t.catLabels[tab.key]}
               </button>
             ))}
           </div>
@@ -332,7 +333,7 @@ export function ProfileViewScreen({
               <span style={{ fontSize: 12, color: "var(--muted)" }}>{t.profile.bmiRow}</span>
               <div className="bmi-badge">
                 <span className="bmi-val">{bmi.val}</span>
-                {bmi.cat === "Obesitas" ? t.enumLabels.bmiObese : bmi.cat}
+                {bmiCatLabel(bmi.cat, t)}
               </div>
             </div>
           )}

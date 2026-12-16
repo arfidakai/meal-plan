@@ -66,7 +66,6 @@ export async function POST(req: NextRequest) {
 
   const prompt =
 "\n- Catatan: Pada field 'nama_en', tuliskan terjemahan nama menu tersebut dalam bahasa Inggris yang sederhana dan umum agar mudah dicari di API internasional (contoh: 'Oatmeal with fruits', 'Grilled catfish', 'Chicken broccoli')." +
-    (isEnglish ? "\n- PENTING: Tulis field 'nama' dan 'deskripsi' sepenuhnya dalam bahasa Inggris yang natural. Field 'estimasi_harga' tetap pakai format \"Rp X.000\" seperti contoh." : "") +
     "Kamu adalah ahli gizi. Buat meal plan SEHAT dan CLEAN EATING untuk hari " +
     (isEnglish ? DAYS_EN : DAYS)[day] +
     ".\n\nData pengguna:\n- Nama: " + profile.nama +
@@ -81,7 +80,8 @@ export async function POST(req: NextRequest) {
     "\n- Tidak suka: " + dislikes +
     "\n\n" + FOOD_PRICE_REF +
     "\n\nSesuaikan porsi dan jenis makanan dengan tujuan dan kebutuhan kalori. Pastikan total estimasi harga tidak melebihi budget harian." +
-    "\n\nBuat meal plan " + keys.length + " waktu makan (" + mealListText + "). Balas HANYA JSON ini tanpa markdown:\n{" + mealTemplate + "}";
+    "\n\nBuat meal plan " + keys.length + " waktu makan (" + mealListText + "). Balas HANYA JSON ini tanpa markdown:\n{" + mealTemplate + "}" +
+    (isEnglish ? "\n\n- PENTING: Tulis field 'nama' dan 'deskripsi' sepenuhnya dalam bahasa Inggris yang natural. Field 'estimasi_harga' tetap pakai format \"Rp X.000\" seperti contoh." : "");
 
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",

@@ -77,7 +77,7 @@ export function PlannerScreen({ profile }: { profile: Profile }) {
         return (
           <div key={meal.key} className="meal-slot">
             <div className="meal-slot-header">
-              <span className="meal-slot-title">{t.mealLabels[meal.key as keyof typeof t.mealLabels]}</span>
+              <span className="meal-slot-title">{t.mealLabels[meal.key]}</span>
               <span className="meal-time">{meal.time === "Bebas" ? t.mealLabels.flexibleTime : meal.time}</span>
             </div>
             <div className="meal-content">

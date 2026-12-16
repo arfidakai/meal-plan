@@ -2,7 +2,7 @@
 
 import { Profile } from "@/lib/types";
 import { calcBMI } from "@/lib/utils";
-import { Lang } from "@/lib/i18n/dict";
+import { Lang, bmiCatLabel } from "@/lib/i18n/dict";
 import { useLang } from "@/lib/i18n/LanguageContext";
 
 type Tip = { title: string; body: string };
@@ -367,7 +367,7 @@ export function TipsScreen({ profile }: { profile: Profile }) {
       <div className="tip-card">
         {bmi ? (
           <>
-            <h3>BMI {bmi.val} — {bmi.cat === "Obesitas" ? t.enumLabels.bmiObese : bmi.cat}</h3>
+            <h3>BMI {bmi.val} — {bmiCatLabel(bmi.cat, t)}</h3>
             <p>
               {bmi.cat === "Underweight" && (lang === "en" ? "Focus on gradually increasing calorie and protein intake." : "Fokus tingkatkan asupan kalori dan protein secara bertahap.")}
               {bmi.cat === "Normal" && (lang === "en" ? "Ideal BMI! Maintain it with a consistent eating pattern." : "BMI ideal! Pertahankan dengan pola makan konsisten.")}

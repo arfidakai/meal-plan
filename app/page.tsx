@@ -133,7 +133,7 @@ function AppShell() {
         {screen === "planner" && saved && <PlannerScreen profile={profile} />}
         {screen === "planner" && !saved && (
           <div className="screen">
-            <div className="error-msg" style={{ marginTop: 20 }}>Isi profil dulu ya!</div>
+            <div className="error-msg" style={{ marginTop: 20 }}>{t.common.profileRequired}</div>
           </div>
         )}
         
