@@ -30,29 +30,27 @@ export const CAT_LABELS: Record<string, string> = {
   fruits: "Buah",
 };
 
-export const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-
-export const MEAL_CONFIGS: Record<string, { key: string; label: string; time: string }[]> = {
+export const MEAL_CONFIGS: Record<string, { key: string; time: string }[]> = {
   "2": [
-    { key: "sarapan", label: "Sarapan", time: "07.00 - 08.00" },
-    { key: "malam", label: "Makan Malam", time: "18.00 - 19.30" },
+    { key: "sarapan", time: "07.00 - 08.00" },
+    { key: "malam", time: "18.00 - 19.30" },
   ],
   "3": [
-    { key: "sarapan", label: "Sarapan", time: "07.00 - 08.00" },
-    { key: "siang", label: "Makan Siang", time: "11.30 - 13.00" },
-    { key: "malam", label: "Makan Malam", time: "18.00 - 19.30" },
+    { key: "sarapan", time: "07.00 - 08.00" },
+    { key: "siang", time: "11.30 - 13.00" },
+    { key: "malam", time: "18.00 - 19.30" },
   ],
   "4": [
-    { key: "sarapan", label: "Sarapan", time: "06.00 - 08.00" },
-    { key: "siang", label: "Makan Siang", time: "11.30 - 13.00" },
-    { key: "malam", label: "Makan Malam", time: "18.00 - 19.30" },
-    { key: "snack", label: "Snack", time: "Bebas" },
+    { key: "sarapan", time: "06.00 - 08.00" },
+    { key: "siang", time: "11.30 - 13.00" },
+    { key: "malam", time: "18.00 - 19.30" },
+    { key: "snack", time: "Bebas" },
   ],
   "5": [
-    { key: "sarapan", label: "Sarapan", time: "07.00 - 08.00" },
-    { key: "snack_pagi", label: "Snack Pagi", time: "10.00 - 10.30" },
-    { key: "siang", label: "Makan Siang", time: "12.00 - 13.00" },
-    { key: "snack_sore", label: "Snack Sore", time: "15.30 - 16.00" },
-    { key: "malam", label: "Makan Malam", time: "18.00 - 19.30" },
+    { key: "sarapan", time: "07.00 - 08.00" },
+    { key: "snack_pagi", time: "10.00 - 10.30" },
+    { key: "siang", time: "12.00 - 13.00" },
+    { key: "snack_sore", time: "15.30 - 16.00" },
+    { key: "malam", time: "18.00 - 19.30" },
   ],
 };
