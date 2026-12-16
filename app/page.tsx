@@ -6,11 +6,21 @@ import { ProfileScreen, ProfileViewScreen } from "@/components/ProfileScreen";
 import { PlannerScreen } from "@/components/PlannerScreen";
 import { ChallengeScreen } from "@/components/ChallengeScreen";
 import { StockScreen } from "@/components/StockScreen";
+import { LanguageProvider, useLang } from "@/lib/i18n/LanguageContext";
 import appStyle from "@/styles/appStyle";
 
 type Screen = "profile" | "planner" | "challenge" | "stock";
 
 export default function App() {
+  return (
+    <LanguageProvider>
+      <AppShell />
+    </LanguageProvider>
+  );
+}
+
+function AppShell() {
+  const { lang, setLang, t } = useLang();
   const [screen, setScreen] = useState<Screen>("profile");
   const [profile, setProfile] = useState<Profile>({
     nama: "", bb: "", tb: "", usia: "", gender: "",
@@ -71,20 +81,35 @@ export default function App() {
   }
 
   const navItems = [
-    { key: "profile" as Screen, icon: "👤", label: "Profil" },
-    { key: "planner" as Screen, icon: "🥗", label: "Meal Plan" },
-    { key: "challenge" as Screen, icon: "🎯", label: "Challenge" },
-    { key: "stock" as Screen, icon: "📦", label: "Stock" },
+    { key: "profile" as Screen, icon: "👤", label: t.nav.profile },
+    { key: "planner" as Screen, icon: "🥗", label: t.nav.planner },
+    { key: "challenge" as Screen, icon: "🎯", label: t.nav.challenge },
+    { key: "stock" as Screen, icon: "📦", label: t.nav.stock },
   ];
 
   return (
     <div>
       <style>{appStyle}</style>
       <div className="app">
-        <div className="status-bar">
+        <div className="status-bar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontFamily: "'DM Serif Display', serif", fontSize: 14, color: "var(--sage-dark)" }}>
             CleanEat
           </span>
+          <button
+            onClick={() => setLang(lang === "id" ? "en" : "id")}
+            style={{
+              background: "var(--sage-light, #F1F5F2)",
+              border: "1px solid var(--sage, #C2D1C6)",
+              borderRadius: 50,
+              padding: "2px 10px",
+              fontSize: 11,
+              fontWeight: 700,
+              color: "var(--sage-dark)",
+              cursor: "pointer",
+            }}
+          >
+            {lang === "id" ? "ID" : "EN"}
+          </button>
         </div>
 
         {screen === "profile" && saved && !editingProfile && (
